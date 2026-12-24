@@ -10,6 +10,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/tags/presentation/tags_screen.dart';
 import '../drive/drive_auth_providers.dart';
 import '../drive/drive_auth_state.dart';
+import '../hosted_mode.dart';
 import '../widgets/app_shell.dart';
 
 abstract final class AppRoutes {
@@ -30,14 +31,19 @@ abstract final class AppRoutes {
 /// `refreshListenable` is omitted (state transitions still take effect
 /// via direct navigation in those tests).
 GoRouter buildRouter([ProviderContainer? container]) {
-  final authRefresh =
-      container != null ? _AuthRefreshNotifier(container) : null;
+  final authRefresh = container != null && !container.read(hostedModeProvider)
+      ? _AuthRefreshNotifier(container)
+      : null;
   return GoRouter(
     initialLocation: AppRoutes.bookmarks,
     refreshListenable: authRefresh,
     redirect: (context, state) {
       final c = container ??
           ProviderScope.containerOf(context, listen: false);
+      final atWelcome = state.matchedLocation == AppRoutes.welcome;
+      if (c.read(hostedModeProvider)) {
+        return atWelcome ? AppRoutes.bookmarks : null;
+      }
       final auth = c.read(driveAuthStateProvider);
       // While the initial state is loading (secure-storage read in
       // flight), don't redirect — the loading window is sub-frame on
@@ -45,7 +51,6 @@ GoRouter buildRouter([ProviderContainer? container]) {
       // again the moment it resolves.
       if (auth.isLoading) return null;
       final s = auth.value;
-      final atWelcome = state.matchedLocation == AppRoutes.welcome;
       if (s is DriveAuthDisconnected ||
           s is DriveAuthConnecting ||
           s is DriveAuthFailed) {

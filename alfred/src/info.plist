@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.danielbooth.alfred-bookmarks</string>
+	<key>category</key>
+	<string>Productivity</string>
+	<key>connections</key>
+	<dict>
+		<key>5C0B7F5E-3C0E-4E0B-9A53-6B1B2B7E4A01</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>8E2F61B4-7C1D-4B57-8E0A-0C9D5F3A7B02</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>B71D9A38-52E6-4F0C-A4C2-93E8D1F64C03</string>
+				<key>modifiers</key>
+				<integer>1048576</integer>
+				<key>modifiersubtext</key>
+				<string>Copy URL</string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Daniel Booth</string>
+	<key>description</key>
+	<string>Search the Bookmarks desktop app or a self-hosted server</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Bookmarks</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>{var:keyword}</string>
+				<key>queuedelaycustom</key>
+				<integer>1</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string>Searching…</string>
+				<key>script</key>
+				<string>/usr/bin/osascript -l JavaScript bookmarks.js "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Search by title, URL, notes or tag</string>
+				<key>title</key>
+				<string>Search Bookmarks</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>5C0B7F5E-3C0E-4E0B-9A53-6B1B2B7E4A01</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>browser</key>
+				<string></string>
+				<key>skipqueryencode</key>
+				<true/>
+				<key>skipvarencode</key>
+				<true/>
+				<key>spaces</key>
+				<string></string>
+				<key>url</key>
+				<string>{query}</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openurl</string>
+			<key>uid</key>
+			<string>8E2F61B4-7C1D-4B57-8E0A-0C9D5F3A7B02</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>autopaste</key>
+				<false/>
+				<key>clipboardtext</key>
+				<string>{query}</string>
+				<key>ignoredynamicplaceholders</key>
+				<true/>
+				<key>transient</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.clipboard</string>
+			<key>uid</key>
+			<string>B71D9A38-52E6-4F0C-A4C2-93E8D1F64C03</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Search your Bookmarks library by title, URL, notes and tags.
+
+* Return opens the bookmark.
+* Command-Return copies its URL.
+
+Choose in the configuration whether to search the desktop app on this Mac or a self-hosted server.</string>
+	<key>uidata</key>
+	<dict>
+		<key>5C0B7F5E-3C0E-4E0B-9A53-6B1B2B7E4A01</key>
+		<dict>
+			<key>xpos</key>
+			<real>50.0</real>
+			<key>ypos</key>
+			<real>50.0</real>
+		</dict>
+		<key>8E2F61B4-7C1D-4B57-8E0A-0C9D5F3A7B02</key>
+		<dict>
+			<key>xpos</key>
+			<real>300.0</real>
+			<key>ypos</key>
+			<real>50.0</real>
+		</dict>
+		<key>B71D9A38-52E6-4F0C-A4C2-93E8D1F64C03</key>
+		<dict>
+			<key>xpos</key>
+			<real>300.0</real>
+			<key>ypos</key>
+			<real>180.0</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>bm</string>
+				<key>placeholder</key>
+				<string>bm</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Starts a bookmark search</string>
+			<key>label</key>
+			<string>Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>keyword</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>desktop</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>Desktop app on this Mac</string>
+						<string>desktop</string>
+					</array>
+					<array>
+						<string>Self-hosted server</string>
+						<string>server</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Where your bookmarks are</string>
+			<key>label</key>
+			<string>Search in</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>source</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>https://bookmarks.example.com</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Self-hosted server only</string>
+			<key>label</key>
+			<string>Server URL</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>server_url</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>Authorization: Bearer &lt;token&gt;</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Self-hosted server only. Optional header for an auth proxy. Alfred stores it as plain text.</string>
+			<key>label</key>
+			<string>Request header</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>request_header</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>/path/to/bookmarks_db.sqlite</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Desktop app only. Leave empty to find it automatically.</string>
+			<key>label</key>
+			<string>Library file</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>library_path</string>
+		</dict>
+	</array>
+	<key>variables</key>
+	<dict/>
+	<key>variablesdontexport</key>
+	<array>
+		<string>request_header</string>
+	</array>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string>https://github.com/danielboothcloud/bookmarks</string>
+</dict>
+</plist>

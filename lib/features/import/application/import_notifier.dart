@@ -1,6 +1,6 @@
 import 'dart:async' show unawaited;
-import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/result.dart';
@@ -42,9 +42,9 @@ class ImportNotifier extends AsyncNotifier<ImportState> {
 
     state = const AsyncData(ImportPicking());
     final picker = ref.read(filePickerProvider);
-    final String? path;
+    final XFile? file;
     try {
-      path = await picker.pickHtmlFile();
+      file = await picker.pickHtmlFile();
     } catch (_) {
       // Surface as invalid-file rather than crashing the UI. The
       // file_picker package occasionally throws on unusual sandbox
@@ -54,7 +54,7 @@ class ImportNotifier extends AsyncNotifier<ImportState> {
       state = const AsyncData(ImportFailed(ImportFailureReason.invalidFile));
       return;
     }
-    if (path == null) {
+    if (file == null) {
       // AC7 / state-machine contract: user cancel is silent — drop
       // straight back to idle. Not a "failed" terminal state.
       state = const AsyncData(ImportIdle());
@@ -65,7 +65,7 @@ class ImportNotifier extends AsyncNotifier<ImportState> {
 
     final String content;
     try {
-      content = await File(path).readAsString();
+      content = await file.readAsString();
     } catch (_) {
       state = const AsyncData(ImportFailed(ImportFailureReason.invalidFile));
       return;

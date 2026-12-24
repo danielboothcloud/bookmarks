@@ -5,7 +5,7 @@ void main() {
   group('FilePickerWrapper.fake', () {
     test('returns the configured path on the happy path', () async {
       final picker = FilePickerWrapper.fake(() => '/tmp/fixture.html');
-      expect(await picker.pickHtmlFile(), '/tmp/fixture.html');
+      expect((await picker.pickHtmlFile())?.path, '/tmp/fixture.html');
     });
 
     test('returns null when the fake reports cancel', () async {

@@ -1,11 +1,14 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
 abstract final class AppTypography {
   static List<String> get _fontFallback {
+    // `Platform` throws on web, and CanvasKit cannot see system fonts.
+    if (kIsWeb) return const [];
     if (Platform.isMacOS) {
       return const ['SF Pro Text', 'SF Pro Display', '.AppleSystemUIFont'];
     }

@@ -1,5 +1,6 @@
 // Dagger pipeline for the bookmarks Flutter project — codegen, analyze,
-// test, build-linux, build-windows. Functions mirror the local mise tasks
+// test, build-linux, build-windows, and the self-hosted web container.
+// Functions mirror the local mise tasks
 // (`mise run dev` / `mise run build-linux` / `mise run build-macos`) so
 // CI and local invocation share a single source of truth.
 //
@@ -17,6 +18,9 @@ package main
 
 import (
 	"context"
+	"errors"
+	"strings"
+
 	"dagger/bookmarks/internal/dagger"
 )
 
@@ -29,6 +33,9 @@ const (
 	flutterLinuxInstall  = "/opt/flutter"
 	pubCacheVolume       = "flutter-pub-cache-v2"
 	pubCachePath         = "/root/.pub-cache"
+	runtimeBaseImage     = "gcr.io/distroless/cc-debian12:nonroot"
+	runtimeUser          = "65532:65532"
+	sourceURL            = "https://github.com/danielboothcloud/bookmarks"
 )
 
 type Bookmarks struct{}
@@ -260,6 +267,106 @@ func (m *Bookmarks) BuildLinux(
 		return nil, err
 	}
 	return c.Directory("/src/build/linux/x64/release/bundle"), nil
+}
+
+// Container builds the self-hosted web app image: the compiled web client,
+// the server binary, and an empty /data volume.
+//
+// The image matches the Dagger engine's architecture, because
+// `dart build cli` cannot cross-compile. CI runs this once per architecture.
+func (m *Bookmarks) Container(
+	ctx context.Context,
+	// +ignore=[".git", ".dart_tool", "build", "coverage", "linux/flutter/ephemeral", "windows/flutter/ephemeral", "macos/Flutter/ephemeral", "macos/Pods", "ios/Pods", ".dagger", "dagger.json", "client-creds.json", "_bmad", "_bmad-output", ".idea", ".opencode", ".claude", "*.log"]
+	source *dagger.Directory,
+) *dagger.Container {
+	build := m.withSource(
+		m.flutterLinuxBase().WithExec([]string{"flutter", "config", "--enable-web"}),
+		source,
+	).
+		WithExec([]string{
+			"flutter", "build", "web", "--release",
+			"--target", "lib/main_web.dart",
+			"--no-web-resources-cdn",
+			"--no-wasm-dry-run",
+		}).
+		WithExec([]string{
+			"dart", "build", "cli",
+			"--target", "bin/server.dart",
+			"--output", "/out",
+		})
+
+	return dag.Container().
+		From(runtimeBaseImage).
+		WithDirectory("/app", build.Directory("/out/bundle")).
+		WithDirectory("/app/web", build.Directory("/src/build/web")).
+		WithDirectory("/data", dag.Directory(), dagger.ContainerWithDirectoryOpts{Owner: runtimeUser}).
+		WithEnvVariable("BOOKMARKS_WEB_DIR", "/app/web").
+		WithEnvVariable("BOOKMARKS_DATA_DIR", "/data").
+		WithEnvVariable("PORT", "8080").
+		WithLabel("org.opencontainers.image.source", sourceURL).
+		WithLabel("org.opencontainers.image.description", "Self-hosted bookmark manager").
+		WithLabel("org.opencontainers.image.licenses", "Apache-2.0").
+		WithExposedPort(8080).
+		WithEntrypoint([]string{"/app/bin/server"})
+}
+
+// ContainerSmokeTest starts the image and checks that it can open its
+// library and serve both the API and the web client.
+func (m *Bookmarks) ContainerSmokeTest(
+	ctx context.Context,
+	// +ignore=[".git", ".dart_tool", "build", "coverage", "linux/flutter/ephemeral", "windows/flutter/ephemeral", "macos/Flutter/ephemeral", "macos/Pods", "ios/Pods", ".dagger", "dagger.json", "client-creds.json", "_bmad", "_bmad-output", ".idea", ".opencode", ".claude", "*.log"]
+	source *dagger.Directory,
+) (string, error) {
+	app := m.Container(ctx, source).
+		AsService(dagger.ContainerAsServiceOpts{UseEntrypoint: true})
+	const check = `set -e
+curl -fsS http://app:8080/healthz
+curl -fsS "http://app:8080/api/bookmarks?q=test"
+curl -fsS -o /dev/null http://app:8080/main.dart.js
+`
+	return dag.Container().
+		From("curlimages/curl:8.11.1").
+		WithServiceBinding("app", app).
+		WithExec([]string{"sh", "-c", check}).
+		Stdout(ctx)
+}
+
+// PublishContainer combines per-architecture image archives, as written by
+// `container export`, and pushes them to every reference in refs.
+func (m *Bookmarks) PublishContainer(
+	ctx context.Context,
+	// Directory of image archives named <arch>.tar, for example amd64.tar.
+	images *dagger.Directory,
+	// Full image references, for example ghcr.io/owner/bookmarks:latest.
+	refs []string,
+	username string,
+	password *dagger.Secret,
+) ([]string, error) {
+	archives, err := images.Glob(ctx, "*.tar")
+	if err != nil {
+		return nil, err
+	}
+	if len(archives) == 0 {
+		return nil, errors.New("no image archives to publish")
+	}
+	var variants []*dagger.Container
+	for _, archive := range archives {
+		platform := dagger.Platform("linux/" + strings.TrimSuffix(archive, ".tar"))
+		variants = append(variants, dag.Container(dagger.ContainerOpts{Platform: platform}).
+			Import(images.File(archive)))
+	}
+
+	var published []string
+	for _, ref := range refs {
+		digest, err := dag.Container().
+			WithRegistryAuth(ref, username, password).
+			Publish(ctx, ref, dagger.ContainerPublishOpts{PlatformVariants: variants})
+		if err != nil {
+			return nil, err
+		}
+		published = append(published, digest)
+	}
+	return published, nil
 }
 
 // windowsBase returns a Windows Server Core container with Visual

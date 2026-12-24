@@ -35,6 +35,7 @@ import '../../features/search/presentation/widgets/search_results_screen.dart';
 import '../drive/drive_auth_providers.dart';
 import '../drive/drive_auth_state.dart';
 import '../drive/drive_sync_providers.dart';
+import '../hosted_mode.dart';
 import '../router/app_router.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -333,7 +334,8 @@ class AppShell extends ConsumerWidget {
     // than in app.dart) so both pieces live and die with the
     // sign-in-required surface -- when the user is on /welcome (auth
     // disconnected), AppShell isn't mounted and neither is needed.
-    ref.watch(autoPushOrchestratorProvider);
+    final hosted = ref.watch(hostedModeProvider);
+    if (!hosted) ref.watch(autoPushOrchestratorProvider);
 
     return _SyncLifecycleObserver(
       child: Shortcuts(
@@ -515,9 +517,11 @@ class AppShell extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const FocusTraversalOrder(
-                              order: NumericFocusOrder(2),
-                              child: BookmarkSearchBar(),
+                            FocusTraversalOrder(
+                              order: const NumericFocusOrder(2),
+                              child: hosted
+                                  ? const _SearchBarWithAddButton()
+                                  : const BookmarkSearchBar(),
                             ),
                             Expanded(
                               child: FocusTraversalOrder(
@@ -545,6 +549,35 @@ class AppShell extends ConsumerWidget {
           ),
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// Browsers reserve Cmd+N / Ctrl+N, so the hosted app needs a visible way
+/// to add a bookmark.
+class _SearchBarWithAddButton extends StatelessWidget {
+  const _SearchBarWithAddButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      // Extends the search bar's bottom border under the button.
+      position: DecorationPosition.foreground,
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          const Expanded(child: BookmarkSearchBar()),
+          IconButton(
+            tooltip: 'Add bookmark',
+            icon: const Icon(Icons.add),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => Actions.invoke(context, const AddBookmarkIntent()),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
       ),
     );
   }
@@ -584,6 +617,7 @@ class _SyncLifecycleObserverState extends ConsumerState<_SyncLifecycleObserver>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    if (ref.read(hostedModeProvider)) return;
     final authState = ref.read(driveAuthStateProvider).value;
     if (authState is! DriveAuthConnected) return;
     // Story 4.3: resume now triggers a full sync cycle (pull-then-push)
