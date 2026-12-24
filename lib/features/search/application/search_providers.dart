@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../main.dart';
+import '../../../core/database/app_database_provider.dart';
 import '../../bookmarks/domain/bookmark.dart';
 import '../data/search_repository.dart';
 import '../domain/i_search_repository.dart';

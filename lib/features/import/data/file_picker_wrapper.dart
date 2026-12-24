@@ -1,4 +1,6 @@
+import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Thin seam over `file_picker` so tests can inject a deterministic
 /// outcome (a fixture path, or `null` for cancel) without spinning up
@@ -20,15 +22,15 @@ abstract class FilePickerWrapper {
       _FakeFilePicker;
 
   /// Opens an OS file picker filtered to `.html` / `.htm` and returns
-  /// the chosen absolute path, or `null` if the user cancelled.
-  Future<String?> pickHtmlFile();
+  /// the chosen file, or `null` if the user cancelled.
+  Future<XFile?> pickHtmlFile();
 }
 
 class _RealFilePicker extends FilePickerWrapper {
   _RealFilePicker() : super._();
 
   @override
-  Future<String?> pickHtmlFile() async {
+  Future<XFile?> pickHtmlFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       // `.htm` accepted as a defensive against Safari which sometimes
@@ -36,12 +38,13 @@ class _RealFilePicker extends FilePickerWrapper {
       // it gets.
       allowedExtensions: const ['html', 'htm'],
       allowMultiple: false,
-      withData: false,
+      // Browsers expose bytes, not paths.
+      withData: kIsWeb,
     );
     if (result == null) return null;
     final files = result.files;
     if (files.isEmpty) return null;
-    return files.single.path;
+    return files.single.xFile;
   }
 }
 
@@ -51,5 +54,8 @@ class _FakeFilePicker extends FilePickerWrapper {
   final String? Function() _pick;
 
   @override
-  Future<String?> pickHtmlFile() async => _pick();
+  Future<XFile?> pickHtmlFile() async {
+    final path = _pick();
+    return path == null ? null : XFile(path);
+  }
 }

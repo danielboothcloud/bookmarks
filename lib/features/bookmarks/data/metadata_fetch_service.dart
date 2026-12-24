@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:html/dom.dart' show Document;
 import 'package:http/http.dart' as http;
 import 'package:metadata_fetch/metadata_fetch.dart';
@@ -326,9 +326,8 @@ class MetadataFetchService {
   }
 
   void _logDebug(String message) {
-    if (kDebugMode) {
-      debugPrint('MetadataFetchService: $message');
-    }
+    // NOTE: no Flutter import here; the web server also runs this class.
+    developer.log(message, name: 'MetadataFetchService');
   }
 }
 

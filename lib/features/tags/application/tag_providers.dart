@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../main.dart';
+import '../../../core/database/app_database_provider.dart';
 import '../../bookmarks/application/bookmark_providers.dart';
 import '../../bookmarks/domain/bookmark.dart';
 import '../data/tag_repository.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../main.dart';
+import '../../../core/database/app_database_provider.dart';
 import '../data/folder_repository.dart';
 import '../domain/folder.dart';
 import '../domain/i_folder_repository.dart';

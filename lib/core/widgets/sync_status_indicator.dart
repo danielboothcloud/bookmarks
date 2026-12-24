@@ -6,6 +6,7 @@ import '../drive/drive_auth_state.dart';
 import '../drive/drive_sync_providers.dart';
 import '../drive/sync_status.dart';
 import '../error/app_error.dart';
+import '../hosted_mode.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
@@ -48,6 +49,8 @@ class SyncStatusIndicator extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(hostedModeProvider)) return const SizedBox.shrink();
+
     final authState = ref.watch(driveAuthStateProvider).value;
     if (authState is! DriveAuthConnected) {
       return const SizedBox.shrink();

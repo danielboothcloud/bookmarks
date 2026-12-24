@@ -7,7 +7,11 @@ import 'package:window_manager/window_manager.dart';
 
 import 'app.dart';
 import 'core/database/app_database.dart';
+import 'core/database/app_database_provider.dart';
+import 'core/database/local_connection.dart';
 import 'core/theme/app_spacing.dart';
+
+export 'core/database/app_database_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +36,7 @@ Future<void> main() async {
   // Eagerly open the local DB so first-frame reads are instant (NFR1).
   // driftDatabase() returns a LazyDatabase that opens on first query, so we
   // force the connection here before runApp.
-  final database = AppDatabase();
+  final database = AppDatabase(openLocalConnection());
   await database
       .customSelect('SELECT 1', variables: <Variable<Object>>[])
       .getSingle();
@@ -46,9 +50,3 @@ Future<void> main() async {
     ),
   );
 }
-
-/// Provider holding the singleton AppDatabase. Override in main() with the
-/// eagerly-initialised instance so widgets can resolve it synchronously.
-final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  throw UnimplementedError('AppDatabase must be provided via main()');
-});

@@ -42,6 +42,36 @@ To enable Google Drive sync you'll need your own OAuth client. Drop
 your `client-creds.json` (Google Cloud Console → OAuth 2.0 → Desktop
 app) in the project root before running `mise run dev`.
 
+## Self-host the web app
+
+```bash
+docker run -d --name bookmarks -p 127.0.0.1:8080:8080 \
+  -v bookmarks:/data ghcr.io/danielboothcloud/bookmarks:latest
+```
+
+Open <http://localhost:8080>. The library is one SQLite file in `/data`.
+If you use a bind mount, make it writable for user `65532`.
+
+- **There is no login.** Anyone who can reach the port can read and edit
+  the library, and can make the server fetch URLs from its network. Put an
+  auth proxy in front before you expose it. The proxy must support
+  WebSockets and must keep the `Host` header or set `X-Forwarded-Host`.
+- **It does not sync with Google Drive.** The web library is separate from
+  the desktop library.
+- **Serve it at the root of a host name.** Sub-paths are not supported.
+
+## Search from Alfred
+
+Run `./alfred/build.sh`, then open `build/Bookmarks.alfredworkflow`. CI also
+attaches it to each run as `alfred-workflow`. It needs the Alfred Powerpack.
+
+In the workflow configuration, set **Search in** to the desktop app or to a
+self-hosted server. For a server behind an auth proxy, set **Request header**
+to a header that the proxy accepts.
+
+Type `bm` and your search. Return opens the bookmark, and Command-Return
+copies its URL.
+
 ## Under the hood
 
 Flutter desktop · Drift (SQLite) · Riverpod · Google Drive v3.

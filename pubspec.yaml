@@ -41,6 +41,15 @@ dependencies:
   connectivity_plus: ^6.1.4
   http: ^1.6.0
 
+  # Self-hosted web app: Drift over a WebSocket, plus the server itself.
+  shelf: ^1.4.2
+  shelf_static: ^1.1.3
+  shelf_web_socket: ^3.0.0
+  sqlite3: ^3.3.1
+  stream_channel: ^2.1.4
+  web: ^1.1.1
+  web_socket_channel: ^3.0.3
+
   # URL metadata (title, OG tags) -- favicon bytes fetched directly via http
   metadata_fetch: ^0.4.2
 
@@ -64,6 +73,7 @@ dependencies:
 
   # Native OS file dialog for HTML import. Story 5.1.
   file_picker: ^8.1.4
+  cross_file: ^0.3.5
 
   # App version display in Settings.
   package_info_plus: ^8.1.2

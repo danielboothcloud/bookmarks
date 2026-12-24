@@ -5,22 +5,23 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/drive/drive_auth_providers.dart';
 import '../../../core/drive/drive_auth_state.dart';
+import '../../../core/hosted_mode.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../application/drive_account_controller.dart';
 import 'widgets/import_section.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: const [
-        _DriveSection(),
-        ImportSection(),
-        _VersionFooter(),
+      children: [
+        if (!ref.watch(hostedModeProvider)) const _DriveSection(),
+        const ImportSection(),
+        const _VersionFooter(),
       ],
     );
   }

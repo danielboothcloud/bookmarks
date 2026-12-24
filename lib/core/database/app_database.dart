@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
 
 import 'fts_schema.dart';
 import 'sync_triggers_schema.dart';
@@ -25,7 +24,7 @@ part 'app_database.g.dart';
 
 @DriftDatabase(tables: [Bookmarks, Folders, SyncQueue, Tags, BookmarkTags])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase(super.e);
 
   AppDatabase.forTesting(super.e);
 
@@ -199,8 +198,4 @@ class AppDatabase extends _$AppDatabase {
           }
         },
       );
-}
-
-QueryExecutor _openConnection() {
-  return driftDatabase(name: 'bookmarks_db');
 }

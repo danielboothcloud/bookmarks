@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../main.dart' show appDatabaseProvider;
+import '../database/app_database_provider.dart';
 import '../database/sync_queue_repository.dart';
 import 'connectivity_providers.dart';
 import 'drive_auth_providers.dart';
